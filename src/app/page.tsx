@@ -1,64 +1,221 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import { useState } from 'react';
+import { RegisteredDonorDashboard } from '../components/RegisteredDonorDashboard';
+import { MakeDonation } from '../components/MakeDonation';
+import { DonationHistory } from '../components/DonationHistory';
+import { GuestDonation } from '../components/GuestDonation';
+import { PaymentResult } from '../components/PaymentResult';
+import { BeneficiaryDashboard } from '../components/BeneficiaryDashboard';
+import { AdminDashboard } from '../components/AdminDashboard';
+import { UserCircle, LogOut } from 'lucide-react';
+import donaidLogo  from '../public/donaidLogo.png'
+import Image from 'next/image';
+
+type View = 'dashboard' | 'make-donation' | 'history' | 'guest' | 'payment-result' | 'beneficiary' | 'admin';
+type UserType = 'registered' | 'guest' | 'beneficiary' | 'admin' | null;
+
+export default function App() {
+  const [currentView, setCurrentView] = useState<View>('dashboard');
+  const [userType, setUserType] = useState<UserType>('registered');
+  const [paymentStatus, setPaymentStatus] = useState<'success' | 'failed' | null>(null);
+
+  const handleDonationComplete = (status: 'success' | 'failed') => {
+    setPaymentStatus(status);
+    setCurrentView('payment-result');
+  };
+
+  const handleBackToDashboard = () => {
+    if (userType === 'registered') setCurrentView('dashboard');
+    else if (userType === 'beneficiary') setCurrentView('beneficiary');
+    else if (userType === 'admin') setCurrentView('admin');
+    else setCurrentView('guest');
+  };
+
+  const switchToGuest = () => {
+    setUserType('guest');
+    setCurrentView('guest');
+  };
+
+  const switchToRegistered = () => {
+    setUserType('registered');
+    setCurrentView('dashboard');
+  };
+
+  const switchToBeneficiary = () => {
+    setUserType('beneficiary');
+    setCurrentView('beneficiary');
+  };
+
+  const switchToAdmin = () => {
+    setUserType('admin');
+    setCurrentView('admin');
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-[#F4F7F9]">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-[70px] h-[70px] overflow-hidden">
+                <Image
+                  src={donaidLogo}
+                  alt="Donaid Logo"
+                  className="object-cover w-full h-full scale-150"
+                />
+              </div>
+
+              <div>
+                <h1 className="font-bold text-gray-900">DONAID</h1>
+               
+              </div>
+            </div>
+
+            <div className="flex items-center gap-6">
+              {/* User Type Switcher (Demo purposes) */}
+              {userType && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg text-xs">
+                  <span className="text-gray-600">Demo Mode:</span>
+                  <select
+                    value={userType}
+                    onChange={(e) => {
+                      const type = e.target.value as UserType;
+                      if (type === 'registered') switchToRegistered();
+                      else if (type === 'beneficiary') switchToBeneficiary();
+                      else if (type === 'admin') switchToAdmin();
+                      else switchToGuest();
+                    }}
+                    className="bg-transparent text-gray-900 font-medium focus:outline-none cursor-pointer"
+                  >
+                    <option value="registered">Donor</option>
+                    <option value="beneficiary">Beneficiary</option>
+                    <option value="admin">Admin</option>
+                    <option value="guest">Guest</option>
+                  </select>
+                </div>
+              )}
+
+              {userType === 'registered' ? (
+                <>
+                  <nav className="flex gap-6">
+                    <button
+                      onClick={() => setCurrentView('dashboard')}
+                      className={`text-sm transition-colors ${
+                        currentView === 'dashboard'
+                          ? 'text-[#377DFF] font-medium'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Dashboard
+                    </button>
+                    <button
+                      onClick={() => setCurrentView('make-donation')}
+                      className={`text-sm transition-colors ${
+                        currentView === 'make-donation'
+                          ? 'text-[#377DFF] font-medium'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Make Donation
+                    </button>
+                    <button
+                      onClick={() => setCurrentView('history')}
+                      className={`text-sm transition-colors ${
+                        currentView === 'history'
+                          ? 'text-[#377DFF] font-medium'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      History
+                    </button>
+                  </nav>
+
+                  <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-[#377DFF]/10 rounded-full flex items-center justify-center">
+                        <UserCircle className="w-4 h-4 text-[#377DFF]" />
+                      </div>
+                      <span className="text-sm text-gray-700">John Doe</span>
+                    </div>
+                    <button
+                      onClick={switchToGuest}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                      title="Logout"
+                    >
+                      <LogOut className="w-4 h-4 text-gray-500" />
+                    </button>
+                  </div>
+                </>
+              ) : userType === 'beneficiary' ? (
+                <>
+                  <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                        <UserCircle className="w-4 h-4 text-purple-600" />
+                      </div>
+                      <span className="text-sm text-gray-700">Maria Santos</span>
+                    </div>
+                  </div>
+                </>
+              ) : userType === 'admin' ? (
+                <>
+                  <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                        <UserCircle className="w-4 h-4 text-orange-600" />
+                      </div>
+                      <span className="text-sm text-gray-700">Admin User</span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <button
+                  onClick={switchToRegistered}
+                  className="px-4 py-2 bg-[#377DFF] text-white rounded-lg hover:bg-[#2868dd] transition-colors text-sm"
+                >
+                  Login
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {currentView === 'dashboard' && userType === 'registered' && (
+          <RegisteredDonorDashboard onMakeDonation={() => setCurrentView('make-donation')} />
+        )}
+        
+        {currentView === 'make-donation' && userType === 'registered' && (
+          <MakeDonation onComplete={handleDonationComplete} onCancel={() => setCurrentView('dashboard')} />
+        )}
+        
+        {currentView === 'history' && (
+          <DonationHistory />
+        )}
+        
+        {currentView === 'guest' && (
+          <GuestDonation onComplete={handleDonationComplete} />
+        )}
+        
+        {currentView === 'beneficiary' && (
+          <BeneficiaryDashboard />
+        )}
+        
+        {currentView === 'admin' && (
+          <AdminDashboard />
+        )}
+        
+        {currentView === 'payment-result' && paymentStatus && (
+          <PaymentResult 
+            status={paymentStatus} 
+            userType={userType || 'guest'}
+            onBackToDashboard={handleBackToDashboard}
+          />
+        )}
       </main>
     </div>
   );
